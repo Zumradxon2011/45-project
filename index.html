@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Translator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 40px;
+            width: 100%;
+            max-width: 900px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+
+        .header h1 span {
+            background: linear-gradient(90deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        .translator {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .lang-select {
+            width: 100%;
+            padding: 10px 16px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23aaa' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+            transition: border-color 0.2s;
+        }
+
+        .lang-select:focus {
+            border-color: rgba(167, 139, 250, 0.6);
+        }
+
+        .lang-select option {
+            background: #1e1b4b;
+            color: #fff;
+        }
+
+        .text-area {
+            width: 100%;
+            height: 220px;
+            padding: 16px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            resize: none;
+            outline: none;
+            line-height: 1.6;
+            transition: border-color 0.2s;
+        }
+
+        .text-area::placeholder {
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        .text-area:focus {
+            border-color: rgba(167, 139, 250, 0.5);
+        }
+
+
+        .result-box {
+            width: 100%;
+            height: 220px;
+            padding: 16px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 15px;
+            line-height: 1.6;
+            overflow-y: auto;
+        }
+
+        .result-box .placeholder-text {
+            color: rgba(255, 255, 255, 0.2);
+            font-style: italic;
+        }
+
+        .result-box::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .result-box::-webkit-scrollbar-thumb {
+            background: rgba(167, 139, 250, 0.4);
+            border-radius: 4px;
+        }
+
+        .middle {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding-top: 50px;
+        }
+
+        .arrow-icon {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 22px;
+        }
+
+        .translate-btn {
+            padding: 12px 24px;
+            border-radius: 50px;
+            border: none;
+            background: linear-gradient(135deg, #7c3aed, #3b82f6);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.4);
+            white-space: nowrap;
+        }
+
+        .translate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(124, 58, 237, 0.5);
+        }
+
+        .translate-btn:active {
+            transform: translateY(0);
+        }
+
+        .translate-btn.loading {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        /* Mic button */
+        .mic-btn {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #ec4899, #f97316);
+            color: #fff;
+            font-size: 22px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s, box-shadow 0.15s;
+            box-shadow: 0 4px 20px rgba(236, 72, 153, 0.4);
+            position: relative;
+        }
+
+        .mic-btn:hover {
+            transform: scale(1.07);
+            box-shadow: 0 8px 30px rgba(236, 72, 153, 0.5);
+        }
+
+        .mic-btn.listening {
+            animation: pulse 1.2s infinite;
+            background: linear-gradient(135deg, #ef4444, #ec4899);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 4px 20px rgba(239, 68, 68, 0.4);
+            }
+
+            50% {
+                transform: scale(1.12);
+                box-shadow: 0 8px 35px rgba(239, 68, 68, 0.7);
+            }
+        }
+
+        .mic-status {
+            text-align: center;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.35);
+            height: 16px;
+        }
+
+        .mic-status.active {
+            color: #f87171;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        /* Bottom row */
+        .bottom-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .bottom-row .tip {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        .copy-btn {
+            padding: 8px 18px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: transparent;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 12px;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+
+        .copy-btn:hover {
+            border-color: rgba(167, 139, 250, 0.5);
+            color: #a78bfa;
+        }
+
+        .copy-btn.copied {
+            border-color: #34d399;
+            color: #34d399;
+        }
+
+        .swap-btn {
+            padding: 8px 14px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        @media (max-width: 680px) {
+            .translator {
+                grid-template-columns: 1fr;
+            }
+
+            .middle {
+                flex-direction: row;
+                padding-top: 0;
+                justify-content: center;
+            }
+
+            .arrow-icon {
+                transform: rotate(90deg);
+            }
+
+        }
+
+        /* PHONE 375px UCHUN */
+        @media (max-width: 375px) {
+
+            .card {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .text-area {
+                height: 160px;
+                font-size: 14px;
+            }
+
+            .result-box {
+                height: 160px;
+                font-size: 14px;
+            }
+
+            .translate-btn {
+                padding: 10px 18px;
+                font-size: 13px;
+            }
+
+            .mic-btn {
+                width: 46px;
+                height: 46px;
+                font-size: 18px;
+            }
+
+            .swap-btn {
+                font-size: 16px;
+                padding: 6px 10px;
+            }
+
+        }
+
+        /* TELEFON FIX */
+        @media (max-width:480px) {
+
+            body {
+                overflow-x: hidden;
+                padding: 12px;
+            }
+
+            .card {
+                max-width: 100%;
+                padding: 22px;
+            }
+
+            .translator {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .middle {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 12px;
+                padding-top: 0;
+            }
+
+            .translate-btn {
+                width: 100%;
+            }
+
+            .text-area,
+            .result-box {
+                height: 170px;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <div class="header">
+            <h1>Voice <span>Translator</span></h1>
+            <p>Speak in any language — get instant translation</p>
+        </div>
+
+        <div class="translator">
+            <!-- LEFT PANEL -->
+            <div class="panel">
+                <select class="lang-select" id="fromLang">
+                    <option value="auto">Auto Detect</option>
+                    <option value="uz">O'zbek</option>
+                    <option value="ru">Русский</option>
+                    <option value="en" selected>English</option>
+                    <option value="tr">Türkçe</option>
+                    <option value="de">Deutsch</option>
+                    <option value="fr">Français</option>
+                    <option value="es">Español</option>
+                    <option value="it">Italiano</option>
+                    <option value="ar">العربية</option>
+                    <option value="zh">中文</option>
+                    <option value="ja">日本語</option>
+                    <option value="ko">한국어</option>
+                    <option value="hi">हिन्दी</option>
+                    <option value="pt">Português</option>
+                </select>
+                <textarea class="text-area" id="inputText" placeholder="Type or speak your text..."></textarea>
+            </div>
+
+            <!-- MIDDLE -->
+            <div class="middle">
+                <button class="mic-btn" id="micBtn" title="Hold to speak">
+                    🎙
+                </button>
+                <div class="mic-status" id="micStatus">tap to speak</div>
+
+                <span class="arrow-icon">→</span>
+
+                <!-- QO'SHILDI -->
+                <button onclick="swapLanguages()" class="swap-btn">⇄</button>
+
+                <button class="translate-btn" id="translateBtn">Translate</button>
+            </div>
+
+            <!-- RIGHT PANEL -->
+            <div class="panel">
+                <select class="lang-select" id="toLang">
+                    <option value="uz" selected>O'zbek</option>
+                    <option value="ru">Русский</option>
+                    <option value="en">English</option>
+                    <option value="tr">Türkçe</option>
+                    <option value="de">Deutsch</option>
+                    <option value="fr">Français</option>
+                    <option value="es">Español</option>
+                    <option value="it">Italiano</option>
+                    <option value="ar">العربية</option>
+                    <option value="zh">中文</option>
+                    <option value="ja">日本語</option>
+                    <option value="ko">한국어</option>
+                    <option value="hi">हिन्दी</option>
+                    <option value="pt">Português</option>
+                </select>
+                <div class="result-box" id="resultBox">
+                    <span class="placeholder-text">Translation will appear here...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-row">
+            <span class="tip">💡 Click the mic, speak, then hit Translate</span>
+            <button class="copy-btn" id="copyBtn">Copy result</button>
+        </div>
+    </div>
+
+    <script src="./main.js"></script>
+</body>
+
+</html>
